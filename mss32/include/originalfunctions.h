@@ -24,6 +24,7 @@
 #include "autodialog.h"
 #include "battlemsgdata.h"
 #include "batlogic.h"
+#include "buildstructinterf.h"
 #include "citystackinterf.h"
 #include "commandmsg.h"
 #include "gamecatalog.h"
@@ -158,6 +159,8 @@ struct OriginalFunctions
     game::CEncLayoutCityApi::Api::Update encLayoutCityUpdate;
 
     game::CEncLayoutRuinApi::Api::Update encLayoutRuinUpdate;
+
+    game::CBuildStructInterfApi::Api::UpdateBuildingInfo buildStructInterfUpdateBuildingInfo;
 
     game::IMidMsgSenderVftable::SendObjectsChanges midServerLogicSendObjectsChanges;
 

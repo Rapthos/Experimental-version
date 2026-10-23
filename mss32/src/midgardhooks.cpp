@@ -31,6 +31,7 @@
 #include "phasegame.h"
 #include "playerincomehooks.h"
 #include <cstddef>
+#include "waitingmovepathhooks.h"
 #include <spdlog/spdlog.h>
 
 namespace hooks {
@@ -136,6 +137,7 @@ void __fastcall midgardClearNetworkStateHooked(game::CMidgard* thisptr, int /*%e
 {
     spdlog::debug(__FUNCTION__);
 
+    stopWaitingMovementPathPreview();
     clearMovementLock(thisptr);
     getOriginalFunctions().midgardClearNetworkState(thisptr);
 
@@ -153,6 +155,7 @@ void __fastcall midgardClearNetworkStateAndServiceHooked(game::CMidgard* thisptr
 {
     spdlog::debug(__FUNCTION__);
 
+    stopWaitingMovementPathPreview();
     clearMovementLock(thisptr);
     getOriginalFunctions().midgardClearNetworkStateAndService(thisptr);
     resetNetworkIncome();

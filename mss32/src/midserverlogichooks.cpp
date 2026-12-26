@@ -18,6 +18,7 @@
  */
 
 #include "midserverlogichooks.h"
+#include "autosavehooks.h"
 #include "cmdmovestackendmsg.h"
 #include "dynamiccast.h"
 #include "exchangeresourcesmsg.h"
@@ -208,6 +209,8 @@ bool __fastcall applyEventEffectsAndCheckMidEventTriggerersHooked(
     const ScopedTimer timer{"Apply event effects and check triggerers", eventsPerformanceLog};
 #endif
 
+    autosaveBeforeBattle(thisptr ? *thisptr : nullptr, effectsList);
+
     return getOriginalFunctions().applyEventEffectsAndCheckMidEventTriggerers(thisptr, effectsList,
                                                                               triggererId,
                                                                               playingStackId);
@@ -234,8 +237,12 @@ bool __fastcall stackMoveHooked(game::CMidServerLogic** thisptr,
     const ScopedTimer timer{std::string_view{message, result.size}, eventsPerformanceLog};
 #endif
 
-    auto result = getOriginalFunctions().stackMove(thisptr, playerId, movementPath, stackId,
-                                                   startingPoint, endPoint);
+    bool result = false;
+    {
+        const StackMoveAutosaveScope autosaveScope{playerId};
+        result = getOriginalFunctions().stackMove(thisptr, playerId, movementPath, stackId,
+                                                  startingPoint, endPoint);
+    }
 
     // We can actually fall into battle message loop while processing stack move. This means that we
     // will be holding player's CMidObjectLock until battle ends. Should not be a problem since the
@@ -620,6 +627,7 @@ void __fastcall processZeroTurnHooked(game::CMidServerLogic* thisptr,
         const auto* core = thisptr->coreData;
         const bool restored = scenarioInfo->currentTurn > 0 && core->multiplayerGame
                               && !core->hotseatGame;
+        const AutosaveSuspendScope autosaveSuspendScope;
         // Only the low byte of the reused stack argument is the initialization flag.
         const RestoredGameScope incomeScope{restored ? thisptr : nullptr, !(a3 & 0xff)};
         if (restored) {
@@ -631,7 +639,9 @@ void __fastcall processZeroTurnHooked(game::CMidServerLogic* thisptr,
         }
     }
 
+    const bool firstPlayer = (a3 & 0xff) != 0;
     if (!isTurnZero) {
+        onPlayerStartedScenario(thisptr, firstPlayer, false);
         return;
     }
     
@@ -651,6 +661,8 @@ void __fastcall processZeroTurnHooked(game::CMidServerLogic* thisptr,
             showErrorMessageBox(fmt::format("Failed to run processTurnZero: {}", e.what()));
         }
     }
+
+    onPlayerStartedScenario(thisptr, firstPlayer, true);
 }
 
 void __fastcall createImportedLeaderHooked(game::CMidServerLogic* thisptr,

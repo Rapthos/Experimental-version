@@ -26,9 +26,86 @@ settings = {
 	-- Show percentage of land coverted
 	showLandConverted = false,
 
+	hideBuildingPopup = false,
+
 	-- Maximum number of items the player is allowed to transfer
 	-- between campaign scenarios [0 : INT_MAX]
 	carryOverItemsMax = 5,
+
+	-- Everything about saved games
+	saveGame = {
+
+		-- Rotating autosaves. Created in the save folder:
+		--   Single/<Event>_<Slot>.sg
+		--   Hotseat/<Event>_<Slot>.sg
+		--   Network/<Opponent>/<DD-MM-YYYY>/<Event>_<Slot>.sg
+		--   Campaign/<Campaign>/<Scenario>/<Event>_<Slot>.sg
+		--   Campaign/<Saga>/<Scenario>/<Event>_<Slot>.csg
+		-- Event is TurnStart, TurnEnd or Battle. Date is the day when the game was started,
+		-- a restored game continues in the folder it was loaded from.
+		-- When the folders below are disabled:
+		--   AutoSave_Single_<Event>_<Slot>.sg
+		--   AutoSave_Hotseat_<Event>_<Slot>.sg
+		--   AutoSave_Network_<Event>_<Host>_<Player>_<Slot>.sg
+		-- Sagas use .csg extension.
+		--
+		-- In network games these settings work only for the host:
+		-- only turns and battles of the host are saved.
+		autoSave = {
+			-- Number of files kept for each event in each folder,
+			-- the oldest one is overwritten [0 : 999]
+			-- 0 disables rotating autosaves and brings the original autosave back
+			slots = 20,
+
+			-- Save when a player's turn begins
+			turnStart = true,
+
+			-- Save when a player ends the turn
+			turnEnd = true,
+
+			-- Save when a player's stack is about to move into a battle:
+			-- it is still in place and has all its movement points.
+			-- Other players are not notified about these saves
+			beforeBattle = true,
+
+			-- Keep the original autosave made by the end turn button too
+			original = false,
+		},
+
+		-- Subfolders of the save folder in the load and save game menus.
+		-- Folders are always above the files, double click opens them.
+		-- Quick saves are created in the same folder as autosaves.
+		-- The last used folders are stored in folders.ini of the save folder.
+		folders = {
+			-- true:  show folders and create saves in them
+			-- false: original behavior
+			enabled = true,
+
+			-- true:  recently changed folders and files are on top
+			-- false: sort by name
+			sortByDate = true,
+		},
+
+		-- Cleans the save folder once per game launch, before the main menu is shown.
+		-- Files are deleted permanently.
+		-- maxAgeMonths deletes only files with names of the autosaves above
+		-- and copies made by the wrapper: Archive/<Date>/~<Name>-<Date>-<Time>-<Turn>.sg
+		-- quickSaves deletes only files named QuickSave<Number>.sg
+		-- Other saves are never deleted. Rename an autosave or a quick save to keep it.
+		cleanup = {
+			-- Delete files not changed for this number of months, 30 days each [0 : 12]
+			-- Empty folders inside Single, Hotseat, Network and Campaign are deleted too
+			-- 0 disables this
+			maxAgeMonths = 0,
+
+			-- Number of the latest quick saves to keep in each folder
+			-- regardless of their age [0 : 500]
+			-- When the numbers reach 500, the remaining files are renumbered from 000:
+			-- the wrapper overwrites a single file after number 999.
+			-- 0 disables both
+			quickSaves = 0,
+		},
+	},
 
 	-- Custom item category order used by:
 	-- BTN_SORT_L_CUSTOM
@@ -102,6 +179,8 @@ settings = {
 
 		-- Show remaining movement points after an action on the first red flag
 		showMovementAfterAction = true,
+
+		previewWhileWaiting = true,
 
 		-- Color components are all in range [0 : 255]
 		textColor = {

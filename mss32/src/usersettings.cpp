@@ -285,6 +285,9 @@ static void readMovementDisplaySettings(const sol::table& table, MovementDisplay
     value.showMovementAfterAction = readSetting(movement.value(), "showMovementAfterAction",
                                                 def.showMovementAfterAction);
 
+    value.previewWhileWaiting = readSetting(movement.value(), "previewWhileWaiting",
+                                            def.previewWhileWaiting);
+
     auto textColor = movement.value().get<sol::optional<sol::table>>("textColor");
 
     if (textColor.has_value())
@@ -322,6 +325,46 @@ static void readLobbySettings(const sol::table& table, Lobby& value)
         value.client.port = readSetting(client.value(), "port", def.client.port);
     }
 }
+static void readSaveGameSettings(const sol::table& table, UserSettings& settings)
+{
+    const auto& def = defaultUserSettings();
+
+    settings.autosave = def.autosave;
+    settings.saveFolders = def.saveFolders;
+    settings.saveMaxAgeMonths = def.saveMaxAgeMonths;
+    settings.quickSavesMax = def.quickSavesMax;
+
+    auto saveGame = table.get<sol::optional<sol::table>>("saveGame");
+    if (!saveGame.has_value())
+        return;
+
+    auto autosave = saveGame.value().get<sol::optional<sol::table>>("autoSave");
+    if (autosave.has_value()) {
+        auto& value = settings.autosave;
+        value.slots = readSetting(autosave.value(), "slots", def.autosave.slots, 0, 999);
+        value.turnStart = readSetting(autosave.value(), "turnStart", def.autosave.turnStart);
+        value.turnEnd = readSetting(autosave.value(), "turnEnd", def.autosave.turnEnd);
+        value.beforeBattle = readSetting(autosave.value(), "beforeBattle",
+                                         def.autosave.beforeBattle);
+        value.original = readSetting(autosave.value(), "original", def.autosave.original);
+    }
+
+    auto folders = saveGame.value().get<sol::optional<sol::table>>("folders");
+    if (folders.has_value()) {
+        auto& value = settings.saveFolders;
+        value.enabled = readSetting(folders.value(), "enabled", def.saveFolders.enabled);
+        value.sortByDate = readSetting(folders.value(), "sortByDate", def.saveFolders.sortByDate);
+    }
+
+    auto cleanup = saveGame.value().get<sol::optional<sol::table>>("cleanup");
+    if (cleanup.has_value()) {
+        settings.saveMaxAgeMonths = readSetting(cleanup.value(), "maxAgeMonths",
+                                                def.saveMaxAgeMonths, 0, 12);
+        settings.quickSavesMax = readSetting(cleanup.value(), "quickSaves", def.quickSavesMax, 0,
+                                             500);
+    }
+}
+
 static void readUserSettings(const sol::table& table, UserSettings& settings)
 {
     settings.showBanners = readSetting(table, "showBanners", defaultUserSettings().showBanners);
@@ -331,9 +374,12 @@ static void readUserSettings(const sol::table& table, UserSettings& settings)
 
     settings.showLandConverted = readSetting(table, "showLandConverted",
                                              defaultUserSettings().showLandConverted);
+    settings.hideBuildingPopup = readSetting(table, "hideBuildingPopup",
+                                              defaultUserSettings().hideBuildingPopup);
     settings.carryOverItemsMax = readSetting(table, "carryOverItemsMax",
                                              defaultUserSettings().carryOverItemsMax, 0);
 
+    readSaveGameSettings(table, settings);
     readCustomSortSettings(table, settings);
     readHotkeySettings(table, settings.hotkeys);
     readUnitEncyclopediaSettings(table, settings.unitEncyclopedia);
@@ -351,8 +397,20 @@ const UserSettings& baseUserSettings()
         settings.showBanners = false;
         settings.showResources = false;
         settings.showLandConverted = false;
+        settings.hideBuildingPopup = false;
 
         settings.carryOverItemsMax = 5;
+
+        settings.saveFolders.enabled = false;
+        settings.saveFolders.sortByDate = true;
+        settings.saveMaxAgeMonths = 0;
+        settings.quickSavesMax = 0;
+
+        settings.autosave.slots = 0;
+        settings.autosave.turnStart = true;
+        settings.autosave.turnEnd = true;
+        settings.autosave.beforeBattle = true;
+        settings.autosave.original = true;
 
         settings.unitEncyclopedia.detailedUnitDescription = false;
         settings.unitEncyclopedia.detailedAttackDescription = false;
@@ -367,6 +425,7 @@ const UserSettings& baseUserSettings()
 
         settings.movementDisplay.show = false;
         settings.movementDisplay.showMovementAfterAction = false;
+        settings.movementDisplay.previewWhileWaiting = false;
         settings.movementDisplay.textColor = {200, 200, 200};
         settings.movementDisplay.outlineColor = {0, 0, 0};
 
@@ -405,10 +464,15 @@ const UserSettings& defaultUserSettings()
         settings.showBanners = true;
         settings.showResources = true;
 
+        settings.autosave.slots = 20;
+        settings.autosave.original = false;
+        settings.saveFolders.enabled = true;
+
         settings.unitEncyclopedia.detailedUnitDescription = true;
         settings.unitEncyclopedia.detailedAttackDescription = true;
 
         settings.movementDisplay.show = true;
+        settings.movementDisplay.previewWhileWaiting = true;
 
         initialized = true;
     }

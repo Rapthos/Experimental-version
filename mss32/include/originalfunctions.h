@@ -24,9 +24,15 @@
 #include "autodialog.h"
 #include "battlemsgdata.h"
 #include "batlogic.h"
+#include "buildstructinterf.h"
 #include "citystackinterf.h"
 #include "commandmsg.h"
+#include "gamecatalog.h"
+#include "gamesettings.h"
+#include "loadgameinterf.h"
+#include "savegameinterf.h"
 #include "condinterf.h"
+#include "cmdgamesavedmsg.h"
 #include "d2osexception.h"
 #include "ddcarryoveritems.h"
 #include "editboxinterf.h"
@@ -154,6 +160,9 @@ struct OriginalFunctions
 
     game::CEncLayoutRuinApi::Api::Update encLayoutRuinUpdate;
 
+    game::CBuildStructInterfApi::Api::UpdateBuildingInfo buildStructInterfUpdateBuildingInfo;
+    game::CBuildStructInterfApi::Api::UpdateBuildingPopup buildStructInterfUpdateBuildingPopup;
+
     game::IMidMsgSenderVftable::SendObjectsChanges midServerLogicSendObjectsChanges;
 
     game::CMenuNewSkirmishSingleApi::Api::Constructor menuNewSkirmishSingleCtor;
@@ -187,6 +196,29 @@ struct OriginalFunctions
     game::CMidServerLogicApi::Api::CheckEventConditions checkEventConditions;
     game::CMidServerLogicApi::Api::ExecuteEventEffects executeEventEffects;
     game::CMidServerLogicApi::Api::ProcessZeroTurn processZeroTurn;
+    game::CMidServerLogicApi::Api::EndTurn midServerLogicEndTurn;
+    game::CMidServerLogicApi::Api::NextScenarioMsgHandler midServerLogicNextScenarioMsgHandler;
+    game::CMidServerLogicApi::Api::TransferLeader transferLeader;
+    game::GameImagesApi::Api::GetStackCreationImage getStackCreationImage;
+    game::CCmdGameSavedMsgApi::Api::Constructor cmdGameSavedMsgCtor;
+    game::StratInterfSendSaveGameMsgToServer sendSaveGameMsgToServer;
+    game::GameSettingsApi::Api::GetSaveGameFolder getSaveGameFolder;
+    game::CMenuLoadVftable::CreateScensCatalog menuLoadCreateScensCatalog;
+    game::CMenuLoadVftable::CreateScensCatalog menuLoadCreateSagaCatalog;
+    game::CMenuLoadApi::Api::ButtonCallback menuLoadButtonLoadCallback;
+    game::CLoadGameInterfApi::Api::Constructor loadGameInterfCtor;
+    game::CLoadGameInterfApi::Api::ButtonCallback loadGameInterfButtonLoadCallback;
+    game::GameCatalogApi::Api::GetDescriptionTexts getCatalogDescriptionTexts;
+    game::CMenuLoadApi::Api::SetupGameCatalog menuLoadSetupGameCatalog;
+    game::CSaveGameInterfApi::Api::Constructor saveGameInterfCtor;
+    game::CSaveGameInterfApi::Api::CreateCatalog saveGameInterfCreateCatalog;
+    game::CSaveGameInterfApi::Api::ButtonCallback saveGameInterfButtonSaveCallback;
+    game::CSaveGameInterfApi::Api::ButtonCallback saveGameInterfButtonDeleteCallback;
+    game::CSaveGameInterfApi::Api::ListBoxUpdateCallback saveGameInterfListBoxUpdateCallback;
+    game::CSaveGameInterfApi::Api::IsSaveReadOnly isSaveReadOnly;
+    game::CSaveGameInterfApi::Api::SendSaveGameMsg sendSaveGameMsg;
+    game::CMidgardApi::Api::LoadSaveFile loadSaveFile;
+    game::CMidServerLogicApi::Api::SaveGame midServerLogicSaveGame;
     game::CMidServerLogicApi::Api::CreateImportedLeader createImportedLeader;
 
     game::ITestConditionVftable::Test testFrequency;
@@ -261,6 +293,9 @@ struct OriginalFunctions
     game::CItemPotionReviveApi::Api::Constructor itemPotionReviveCtor;
 
     //game::CItemBaseApi::Api::Constructor itemBaseCtor;
+
+    game::AiChooseBuilding aiChooseUnitBuilding;
+    game::AiChooseBuilding aiChooseSpecialBuilding;
 };
 
 OriginalFunctions& getOriginalFunctions();

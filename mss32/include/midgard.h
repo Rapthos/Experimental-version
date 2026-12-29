@@ -184,6 +184,9 @@ struct Api
                                                        unsigned int wParam,
                                                        long lParam);
     StartMenuMessageCallback startMenuMessageCallback;
+
+    using MidgardOnKeyPressed = char(__thiscall*)(game::CMidgard* thisptr, __int16 key, int a3);
+    MidgardOnKeyPressed midgardOnKeyPressed;
 };
 
 Api& get();

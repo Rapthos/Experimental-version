@@ -167,6 +167,16 @@ static std::array<Functions, 4> functions = {{
         (StratInterfSendSaveGameMsgToServer)0x048fed7,
         (StratInterfOpenSelectedObject)0x490c28,
         (MidServerLogicDataBeginTurn)0x41e7a8,
+        (ApplyPotionEffect)0x5D83EB,
+        (CanPickupDropBagAtPosition)0x4cfb9c,
+        (GetPlayerTerrainSourcesCoeff)0x466856,
+        (GetTileVariationQuantityByIndexAndIds)0x5E726F,
+        (GetRandomMountainTerrainByRace)0x5F102F,
+        (CreateBatAttackWrapper)0x645B64,
+        (ComputeBothGroupsBattleStrengths)0x5DED63,
+        (ComputeRuinAssaultCoefficient)0x5DEF7E,
+        (CanRetreat)0x5D3848,
+        (GroupHasVulnerableTarget)0x5D036C,
     },
     // Russobit
     Functions{
@@ -310,6 +320,16 @@ static std::array<Functions, 4> functions = {{
         (StratInterfSendSaveGameMsgToServer)0x048fed7,
         (StratInterfOpenSelectedObject)0x490c28,
         (MidServerLogicDataBeginTurn)0x41e7a8,
+        (ApplyPotionEffect)0x5D83EB,
+        (CanPickupDropBagAtPosition)0x4cfb9c,
+        (GetPlayerTerrainSourcesCoeff)0x466856,
+        (GetTileVariationQuantityByIndexAndIds)0x5E726F,
+        (GetRandomMountainTerrainByRace)0x5F102F,
+        (CreateBatAttackWrapper)0x645B64,
+        (ComputeBothGroupsBattleStrengths)0x5DED63,
+        (ComputeRuinAssaultCoefficient)0x5DEF7E,
+        (CanRetreat)0x5D3848,
+        (GroupHasVulnerableTarget)0x5D036C,
     },
     // Gog
     Functions{
@@ -453,6 +473,16 @@ static std::array<Functions, 4> functions = {{
         (StratInterfSendSaveGameMsgToServer)0x048fa11,
         (StratInterfOpenSelectedObject)0x49072c,
         (MidServerLogicDataBeginTurn)0x41e290,
+        (ApplyPotionEffect)0x5D70F9,
+        (CanPickupDropBagAtPosition)0x4cf21e,
+        (GetPlayerTerrainSourcesCoeff)0x4660D4,
+        (GetTileVariationQuantityByIndexAndIds)0x5E5F84,
+        (GetRandomMountainTerrainByRace)0, //TODO
+        (CreateBatAttackWrapper)0x644394, //TODO
+        (ComputeBothGroupsBattleStrengths)0x5DDA98,
+        (ComputeRuinAssaultCoefficient)0x5DDCB3,
+        (CanRetreat)0x5D2779,
+        (GroupHasVulnerableTarget)0x5CF29D,
     },
     // Scenario Editor
     Functions{
@@ -596,6 +626,16 @@ static std::array<Functions, 4> functions = {{
         (StratInterfSendSaveGameMsgToServer)nullptr,
         (StratInterfOpenSelectedObject)nullptr,
         (MidServerLogicDataBeginTurn)nullptr,
+        (ApplyPotionEffect)nullptr,
+        (CanPickupDropBagAtPosition)nullptr,
+        (GetPlayerTerrainSourcesCoeff)nullptr,
+        (GetTileVariationQuantityByIndexAndIds)0x4E3D00,
+        (GetRandomMountainTerrainByRace)0, //TODO
+        (CreateBatAttackWrapper)nullptr,
+        (ComputeBothGroupsBattleStrengths)nullptr,
+        (ComputeRuinAssaultCoefficient)nullptr,
+        (CanRetreat)nullptr,
+        (GroupHasVulnerableTarget)nullptr,
     },
 }};
 

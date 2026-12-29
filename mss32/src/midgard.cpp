@@ -35,6 +35,7 @@ static std::array<Api, 3> functions = {{
         (Api::ClearNetworkState)0x402fc2,
         (Api::ClearNetworkStateAndService)0x402f24,
         (Api::StartMenuMessageCallback)0x402abf,
+        (Api::MidgardOnKeyPressed)0x40341d,
     },
     // Russobit
     Api{
@@ -46,6 +47,7 @@ static std::array<Api, 3> functions = {{
         (Api::ClearNetworkState)0x402fc2,
         (Api::ClearNetworkStateAndService)0x402f24,
         (Api::StartMenuMessageCallback)0x402abf,
+        (Api::MidgardOnKeyPressed)0x40341d,
     },
     // Gog
     Api{
@@ -57,6 +59,7 @@ static std::array<Api, 3> functions = {{
         (Api::ClearNetworkState)0x402d08,
         (Api::ClearNetworkStateAndService)0x402c6a,
         (Api::StartMenuMessageCallback)0x402805,
+        (Api::MidgardOnKeyPressed)0, //TODO
     },
 }};
 // clang-format on

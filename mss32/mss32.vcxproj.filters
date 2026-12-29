@@ -1609,6 +1609,9 @@
     <ClCompile Include="src\transferleaderhooks.cpp">
       <Filter>hooks</Filter>
     </ClCompile>
+    <ClCompile Include="src\aibuildinghooks.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
     <ClCompile Include="src\sagaprogress.cpp">
       <Filter>hooks</Filter>
     </ClCompile>
@@ -4053,6 +4056,9 @@
       <Filter>hooks</Filter>
     </ClInclude>
     <ClInclude Include="include\transferleaderhooks.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\aibuildinghooks.h">
       <Filter>hooks</Filter>
     </ClInclude>
     <ClInclude Include="include\sagaprogress.h">

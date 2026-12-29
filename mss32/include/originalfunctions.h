@@ -289,6 +289,9 @@ struct OriginalFunctions
     game::CItemPotionReviveApi::Api::Constructor itemPotionReviveCtor;
 
     //game::CItemBaseApi::Api::Constructor itemBaseCtor;
+
+    game::AiChooseBuilding aiChooseUnitBuilding;
+    game::AiChooseBuilding aiChooseSpecialBuilding;
 };
 
 OriginalFunctions& getOriginalFunctions();

@@ -817,6 +817,23 @@ using StratInterfSendSaveGameMsgToServer = void(__thiscall*)(void* thisPtr,
 using StratInterfOpenSelectedObject = void(__thiscall*)(void* thisPtr);
 
 /**
+ * Chooses building that AI player should build in its capital.
+ * Result is an empty id if there is nothing to choose.
+ */
+using AiChooseBuilding = CMidgardID*(__stdcall*)(CMidgardID* buildingId,
+                                                 const IMidgardObjectMap* objectMap,
+                                                 const CMidgardID* playerId);
+
+/**
+ * Returns buildings that player can build in capital:
+ * allowed for the lord, not built yet, with required building present and without built sibling.
+ * Does not check player bank and construction turn.
+ */
+using GetAvailableBuildings = bool(__stdcall*)(IdList* buildings,
+                                               const IMidgardObjectMap* objectMap,
+                                               const CMidgardID* playerId);
+
+/**
  * Called when a player's turn begins.
  *
  * Executes core begin turn logic inside CMidServerLogicData.
@@ -825,7 +842,7 @@ using StratInterfOpenSelectedObject = void(__thiscall*)(void* thisPtr);
  * @param thisptr Pointer to server logic data instance.
  * @param playerId Identifier of the player whose turn is starting.
  */
-using MidServerLogicDataBeginTurn = void(__thiscall*)(CMidServerLogicData* thisptr,
+using MidServerLogicDataBeginTurn = bool(__thiscall*)(CMidServerLogicData* thisptr,
                                                       CMidgardID* playerId);
 
 using ApplyPotionEffect = bool(__stdcall*)(game::IMidgardObjectMap* objectMap,
@@ -1040,6 +1057,11 @@ struct Functions
     ComputeRuinAssaultCoefficient computeRuinAssaultCoefficient;
     CanRetreat canRetreat;
     GroupHasVulnerableTarget groupHasVulnerableTarget;
+    /** Chooses building for the largest number of units that wait for upgrade. */
+    AiChooseBuilding aiChooseUnitBuilding;
+    /** Chooses temple, magic tower, guild or sideshow units building. */
+    AiChooseBuilding aiChooseSpecialBuilding;
+    GetAvailableBuildings getAvailableBuildings;
 };
 
 /** Global variables used in game. */

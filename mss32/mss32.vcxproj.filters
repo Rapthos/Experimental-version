@@ -79,6 +79,12 @@
     <ClCompile Include="src\buildingbranch.cpp">
       <Filter>game</Filter>
     </ClCompile>
+    <ClCompile Include="src\buildstructinterf.cpp">
+      <Filter>game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\buildstructinterfhooks.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
     <ClCompile Include="src\buildingcat.cpp">
       <Filter>game</Filter>
     </ClCompile>
@@ -455,6 +461,21 @@
       <Filter>game</Filter>
     </ClCompile>
     <ClCompile Include="src\movepathhooks.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\waitingmovepath.cpp">
+      <Filter>game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\waitingmovepathflag.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\waitingmovepathstop.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\waitingmovepathhooks.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\waitingmovepathplanner.cpp">
       <Filter>hooks</Filter>
     </ClCompile>
     <ClCompile Include="src\originalfunctions.cpp">
@@ -1576,6 +1597,54 @@
     <ClCompile Include="src\bindings\globalunitsview.cpp">
       <Filter>bindings</Filter>
     </ClCompile>
+    <ClCompile Include="src\autosavehooks.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cmdgamesavedmsg.cpp">
+      <Filter>game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gamecatalog.cpp">
+      <Filter>game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loadgameinterf.cpp">
+      <Filter>game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\savecleanup.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\savefoldershooks.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\savefolders.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\campaigninfo.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sagafile.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stackcreationhooks.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\transferleaderhooks.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\aibuildinghooks.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sagaprogress.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\midcampaign.cpp">
+      <Filter>game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\savegameinterf.cpp">
+      <Filter>game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\effectbattle.cpp">
+      <Filter>game</Filter>
+    </ClCompile>
     <ClCompile Include="src\quicksavehook.cpp">
       <Filter>hooks</Filter>
     </ClCompile>
@@ -1662,6 +1731,12 @@
     </ClInclude>
     <ClInclude Include="include\buildingbranch.h">
       <Filter>game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\buildstructinterf.h">
+      <Filter>game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\buildstructinterfhooks.h">
+      <Filter>hooks</Filter>
     </ClInclude>
     <ClInclude Include="include\buildingcat.h">
       <Filter>game</Filter>
@@ -2377,6 +2452,27 @@
       <Filter>game</Filter>
     </ClInclude>
     <ClInclude Include="include\movepathhooks.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\waitingmovepath.h">
+      <Filter>game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\waitingmovepathflag.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\waitingmovepathstop.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\waitingmovepathhooks.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\waitingmovepathplanner.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\waitingmovepathplan.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\waitingmovepathpolicy.h">
       <Filter>hooks</Filter>
     </ClInclude>
     <ClInclude Include="include\originalfunctions.h">
@@ -3993,6 +4089,51 @@
     <ClInclude Include="include\batattackboostdamage.h" />
     <ClInclude Include="include\bindings\globalunitsview.h">
       <Filter>bindings</Filter>
+    </ClInclude>
+    <ClInclude Include="include\autosavehooks.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\cmdgamesavedmsg.h">
+      <Filter>game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\gamecatalog.h">
+      <Filter>game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\loadgameinterf.h">
+      <Filter>game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\savecleanup.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\savefoldershooks.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\savefolders.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\campaigninfo.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\sagafile.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\stackcreationhooks.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\transferleaderhooks.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\aibuildinghooks.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\sagaprogress.h">
+      <Filter>hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="include\savegameinterf.h">
+      <Filter>game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\effectbattle.h">
+      <Filter>game</Filter>
     </ClInclude>
     <ClInclude Include="include\quicksavehook.h">
       <Filter>hooks</Filter>

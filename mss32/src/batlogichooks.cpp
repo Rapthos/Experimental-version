@@ -30,6 +30,7 @@
 #include "groupview.h"
 #include "scripts.h"
 #include "resultsender.h"
+#include "untransformeffecthooks.h"
 #include <spdlog/spdlog.h>
 
 // For Reverse BatLogic
@@ -475,7 +476,7 @@ game::CMidgardID* getNextAttackUnitId(game::CMidgardID* value,
 
     //for (int i = 0; i < 13; ++i) {
     //    const BattleTurn& turn = battleMsgData->turnsOrder[i];
-    //    if (turn.unitId != invalidId) { // ? точная копия getAttackSequence
+    //    if (turn.unitId != invalidId) { // ? пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ getAttackSequence
     //        *value = turn.unitId;
     //        return value;
     //    }
@@ -749,7 +750,7 @@ void __fastcall battleTurnHooked(game::CBatLogic* thisptr,
     auto colorUnit = [&](const CMidgardID* id, CMidUnit* unit) -> std::string {
         const char* name = unit ? getUnitName(unit) : nullptr;
         if (!name)
-            return fmt::format("{}(неизвестно){}", BLACK, BLACK);
+            return fmt::format("{}(пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ){}", BLACK, BLACK);
 
         const char* color = BLACK;
         if (id)
@@ -960,9 +961,9 @@ void __fastcall battleTurnHooked(game::CBatLogic* thisptr,
                             BattleMsgDataApi::get().removeUnitAttackClassWard(battleMsgData,
                                                                               &targetId, cls);
 
-                        auto immune = (alwaysImmuneSource || alwaysImmuneClass) ? "Иммунитет" : "Сопротивление";
+                        auto immune = (alwaysImmuneSource || alwaysImmuneClass) ? "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" : "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ";
 
-                        std::string msg = fmt::format("\"{}\" атакует \"{}\". Результат: {}",
+                        std::string msg = fmt::format("\"{}\" пїЅпїЅпїЅпїЅпїЅпїЅпїЅ \"{}\". пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: {}",
                                                       colorUnit(&value, unitAttacker),
                                                       colorUnit(&targetId, targetUnit), immune);
                         hooks::addBattleLogLine(*attackerPlayer, msg);
@@ -988,7 +989,7 @@ void __fastcall battleTurnHooked(game::CBatLogic* thisptr,
                             BattleAttackInfoApi::get().addUnitInfo(&innerInfo->unitsInfo,
                                                                    &missInfo);
 
-                            std::string msg = fmt::format("\"{}\" промахивается по \"{}\"",
+                            std::string msg = fmt::format("\"{}\" пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ \"{}\"",
                                                           colorUnit(&value, unitAttacker),
                                                           colorUnit(&targetId, targetUnit));
                             hooks::addBattleLogLine(*attackerPlayer, msg);
@@ -1014,14 +1015,14 @@ void __fastcall battleTurnHooked(game::CBatLogic* thisptr,
                         CBatLogicApi::get().applyCBatAttackUntransformEffect(objectMap, &targetId,
                                                                              battleMsgData,
                                                                              resultSender, false);
-                        addBattleLogLine(fmt::format("\"{}\" умирает", getUnitName(targetUnit)));
+                        addBattleLogLine(fmt::format("\"{}\" пїЅпїЅпїЅпїЅпїЅпїЅпїЅ", getUnitName(targetUnit)));
                     }*/
                     if (targetUnit && targetUnit->currentHp <= 0 && wasAlive) {
                         if (wasTransformed)
                         CBatLogicApi::get().applyCBatAttackUntransformEffect(objectMap, &targetId,
                                                                              battleMsgData,
                                                                              resultSender, false);
-                        std::string msg = fmt::format("\"{}\" умирает",
+                        std::string msg = fmt::format("\"{}\" пїЅпїЅпїЅпїЅпїЅпїЅпїЅ",
                                                       colorUnit(&targetId, targetUnit));
                         hooks::addBattleLogLine(*attackerPlayer, msg);
                         hooks::addBattleLogLine(*defenderPlayer, msg);
@@ -1107,7 +1108,7 @@ void __fastcall battleTurnHooked(game::CBatLogic* thisptr,
 
         //Log - defend
         CMidUnit* unit = gameFunctions().findUnitById(objectMap, &value);
-        std::string msg = fmt::format("\"{}\" защищается", colorUnit(&value, unit));
+        std::string msg = fmt::format("\"{}\" пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", colorUnit(&value, unit));
         hooks::addBattleLogLine(*attackerPlayer, msg);
         hooks::addBattleLogLine(*defenderPlayer, msg);
     } else if (attackMode == ATTACK_MODE_RETREAT) {
@@ -1115,7 +1116,7 @@ void __fastcall battleTurnHooked(game::CBatLogic* thisptr,
             ;
         //Log - try to retreat
         CMidUnit* unit = gameFunctions().findUnitById(objectMap, &value);
-        std::string msg = fmt::format("\"{}\" собирается сбежать", colorUnit(&value, unit));
+        std::string msg = fmt::format("\"{}\" пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ", colorUnit(&value, unit));
         hooks::addBattleLogLine(*attackerPlayer, msg);
         hooks::addBattleLogLine(*defenderPlayer, msg);
     } else if (attackMode == ATTACK_MODE_WAIT) {
@@ -1127,7 +1128,7 @@ void __fastcall battleTurnHooked(game::CBatLogic* thisptr,
 
         //Log - wait
         CMidUnit* unit = gameFunctions().findUnitById(objectMap, &value);
-        std::string msg = fmt::format("\"{}\" ждет", colorUnit(&value, unit));
+        std::string msg = fmt::format("\"{}\" пїЅпїЅпїЅпїЅ", colorUnit(&value, unit));
         hooks::addBattleLogLine(*attackerPlayer, msg);
         hooks::addBattleLogLine(*defenderPlayer, msg);
     }
@@ -1149,6 +1150,8 @@ void __fastcall updateGroupsIfBattleIsOverHooked(game::CBatLogic* thisptr,
     using namespace game;
     auto& batLogicApi = CBatLogicApi::get();
     const auto& unitInfoApi = UnitInfoListApi::get();
+
+    showUntransformEffects(thisptr->objectMap, thisptr->battleMsgData, resultSender);
 
     if (!batLogicApi.isBattleOver(thisptr)) {
         return;
@@ -1234,8 +1237,8 @@ void __fastcall updateGroupsIfBattleIsOverHooked(game::CBatLogic* thisptr,
 
     isFirstTurn = true;
 
-    addBattleLogLine(*attackerPlayer, fmt::format("Конец боя"));
-    addBattleLogLine(*defenderPlayer, fmt::format("Конец боя"));
+    addBattleLogLine(*attackerPlayer, fmt::format("пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ"));
+    addBattleLogLine(*defenderPlayer, fmt::format("пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ"));
 }
 
 //////////////////////////////////////////////////////////////
@@ -1639,7 +1642,7 @@ void __fastcall updateUnitsBattleEffectsHooked(game::CBatLogic* thisptr,
                 updateUnitBattleTurnHooked(objectMap, battleMsgData, resultSender, &emptyUnit);
             }
 
-            // sub_62792B — getNextAttackUnitId.
+            // sub_62792B пїЅ getNextAttackUnitId.
             CMidgardID nextUnitId;
             getNextAttackUnitId(&nextUnitId, battleMsgData);
 

@@ -74,6 +74,28 @@ struct MovementDisplay
 
     bool show{};
     bool showMovementAfterAction{};
+
+    bool previewWhileWaiting{};
+};
+
+/** Controls rotating autosaves created by the game host. */
+struct Autosave
+{
+    /** Number of save files for each event, 0 disables rotating autosaves. */
+    int slots;
+    bool turnStart;
+    bool turnEnd;
+    bool beforeBattle;
+    /** Keep the original autosave too. Ignored when rotating autosaves are disabled. */
+    bool original;
+};
+
+/** Controls subfolders of the save folder shown when loading a game. */
+struct SaveFolders
+{
+    bool enabled;
+    /** Sort folders and files by modification time, the newest are first. Otherwise by name. */
+    bool sortByDate;
 };
 
 struct Lobby
@@ -100,8 +122,16 @@ struct UserSettings
     bool showBanners;
     bool showResources;
     bool showLandConverted;
+    bool hideBuildingPopup;
 
     int carryOverItemsMax;
+
+    Autosave autosave;
+    SaveFolders saveFolders;
+    /** Older autosaves are deleted when the game starts, 0 disables this. */
+    int saveMaxAgeMonths;
+    /** Number of the latest quick saves to keep when the game starts, 0 keeps all of them. */
+    int quickSavesMax;
 
     std::vector<std::string> customSortOrder;
 

@@ -17,7 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "untransformeffecthooks.h"
 #include "batattackuntransformeffect.h"
+#include "batlogic.h"
 #include "battleattackinfo.h"
 #include "battlemsgdata.h"
 #include "game.h"
@@ -33,6 +35,17 @@
 
 namespace hooks {
 
+struct UntransformEffect
+{
+    game::CMidgardID unitId;
+    game::CMidgardID unitImplId;
+};
+
+/** Accessed only by the battle logic of the server. */
+static std::vector<UntransformEffect> pendingEffects;
+/** Effect being shown for a unit that has already been untransformed by a script. */
+static const UntransformEffect* currentEffect{};
+
 void __fastcall untransformEffectAttackOnHitHooked(game::CBatAttackUntransformEffect* thisptr,
                                                    int /*%edx*/,
                                                    game::IMidgardObjectMap* objectMap,
@@ -41,6 +54,14 @@ void __fastcall untransformEffectAttackOnHitHooked(game::CBatAttackUntransformEf
                                                    game::BattleAttackInfo** attackInfo)
 {
     using namespace game;
+
+    if (currentEffect && currentEffect->unitId == *targetUnitId) {
+        BattleAttackUnitInfo info{};
+        info.unitId = currentEffect->unitId;
+        info.unitImplId = currentEffect->unitImplId;
+        BattleAttackInfoApi::get().addUnitInfo(&(*attackInfo)->unitsInfo, &info);
+        return;
+    }
 
     const auto& fn = gameFunctions();
     const auto& battle = BattleMsgDataApi::get();
@@ -86,9 +107,57 @@ void __fastcall untransformEffectAttackOnHitHooked(game::CBatAttackUntransformEf
         battle.setUnitHp(battleMsgData, targetUnitId, targetUnit->currentHp);
 
     const CMidPlayer* player = getPlayerByUnitId(objectMap, targetUnitId);
-    std::string msg = fmt::format("\"{}\" трансформируется обратно",
-                                  colorUnit(targetUnitId, targetUnit, "(неизвестный юнит)"));
+    std::string msg = fmt::format("\"{}\" пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ",
+                                  colorUnit(targetUnitId, targetUnit, "(пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ)"));
     addBattleLogLine(player->id, msg);
+}
+
+void requestUntransformEffect(const game::CMidgardID& unitId, const game::CMidgardID& unitImplId)
+{
+    pendingEffects.push_back({unitId, unitImplId});
+}
+
+void showUntransformEffects(game::IMidgardObjectMap* objectMap,
+                            game::BattleMsgData* battleMsgData,
+                            game::CResultSender* resultSender)
+{
+    using namespace game;
+
+    if (pendingEffects.empty())
+        return;
+
+    const auto& fn = gameFunctions();
+    const auto& battle = BattleMsgDataApi::get();
+
+    std::vector<UntransformEffect> effects;
+    effects.swap(pendingEffects);
+
+    for (const auto& effect : effects) {
+        CMidgardID unitId{effect.unitId};
+
+        if (!battle.getUnitInfoById(battleMsgData, &unitId)
+            || battle.getUnitStatus(battleMsgData, &unitId, BattleStatus::Dead)
+            || battle.getUnitStatus(battleMsgData, &unitId, BattleStatus::Retreated)
+            || battle.getUnitStatus(battleMsgData, &unitId, BattleStatus::Hidden)) {
+            continue;
+        }
+
+        // Script could transform the unit again
+        const CMidUnit* unit = fn.findUnitById(objectMap, &unitId);
+        if (!unit || unit->transformed)
+            continue;
+
+        // The game creates and sends the message, attack hook does not change the unit
+        currentEffect = &effect;
+        CBatLogicApi::get().applyCBatAttackUntransformEffect(objectMap, &unitId, battleMsgData,
+                                                             resultSender, 1);
+        currentEffect = nullptr;
+    }
+}
+
+void clearUntransformEffects()
+{
+    pendingEffects.clear();
 }
 
 } // namespace hooks

@@ -20,6 +20,7 @@
 #include "hooks.h"
 #include "stealitemhooks.h"
 #include "stealmerchantiteminterf.h"
+#include "aibuildinghooks.h"
 #include "aigiveitemsaction.h"
 #include "aigiveitemsactionhooks.h"
 #include "attackimpl.h"
@@ -27,6 +28,13 @@
 #include "attackutils.h"
 #include "autodialog.h"
 #include "autodialoghooks.h"
+#include "autosavehooks.h"
+#include "gamecatalog.h"
+#include "gameimages.h"
+#include "gamesettings.h"
+#include "loadgameinterf.h"
+#include "savefoldershooks.h"
+#include "savegameinterf.h"
 #include "batattackbestowwards.h"
 #include "batattackdamage.h"
 #include "batattackdefend.h"
@@ -62,6 +70,8 @@
 #include "cureattackhooks.h"
 #include "boostdamagehooks.h"
 #include "buildingbranch.h"
+#include "buildstructinterf.h"
+#include "buildstructinterfhooks.h"
 #include "buildingtype.h"
 #include "button.h"
 #include "citystackinterf.h"
@@ -209,6 +219,7 @@
 #include "sitemerchantinterfhooks.h"
 #include "smartptr.h"
 #include "stackbattleactionmsg.h"
+#include "stackcreationhooks.h"
 #include "stacktemplatecache.h"
 #include "summonhooks.h"
 #include "taskobjaddsite.h"
@@ -224,6 +235,7 @@
 #include "teststackexistshooks.h"
 #include "textboxinterf.h"
 #include "textids.h"
+#include "transferleaderhooks.h"
 #include "transformotherhooks.h"
 #include "transformselfhooks.h"
 #include "umattack.h"
@@ -247,6 +259,7 @@
 #include "visitorcreatesite.h"
 #include "visitorcreatesitehooks.h"
 #include "visitors.h"
+#include "waitingmovepathhooks.h"
 #include "reviveattackhooks.h"
 #include <algorithm>
 #include <cstring>
@@ -326,6 +339,12 @@ static Hooks getGameHooks()
         {CMidUnitApi::get().transform, transformHooked},
         // Show buildings with custom branch category on the 'other buildings' tab
         {CBuildingBranchApi::get().constructor, buildingBranchCtorHooked},
+        {CBuildStructInterfApi::get().updateBuildingInfo,
+         buildStructInterfUpdateBuildingInfoHooked,
+         (void**)&orig.buildStructInterfUpdateBuildingInfo},
+        {CBuildStructInterfApi::get().updateBuildingPopup,
+         buildStructInterfUpdateBuildingPopupHooked,
+         (void**)&orig.buildStructInterfUpdateBuildingPopup},
         // Allow alchemists to buff retreating units
         {CBatAttackGiveAttackApi::vftable()->canPerform, giveAttackCanPerformHooked},
         // Prevent rewrite turnsOrder
@@ -459,6 +478,9 @@ static Hooks getGameHooks()
         // Allow scenarios with prebuilt buildings in capitals
         // Start with prebuilt temple in capital for warrior lord depending on user setting
         {fn.buildLordSpecificBuildings, buildLordSpecificBuildingsHooked},
+        // Allow scripts to choose what AI builds in its capital
+        {fn.aiChooseUnitBuilding, aiChooseUnitBuildingHooked, (void**)&orig.aiChooseUnitBuilding},
+        {fn.aiChooseSpecialBuilding, aiChooseSpecialBuildingHooked, (void**)&orig.aiChooseSpecialBuilding},
         // Allows transformed leaders (doppelganger, drain-level, transform-self/other attacks) to use battle items (potions, orbs and talismans)
         {BattleViewerInterfApi::get().updateBattleItems, battleViewerInterfUpdateBattleItemsHooked},
         {BatBigFaceApi::get().update, batBigFaceUpdateHooked},
@@ -576,6 +598,15 @@ static Hooks getGameHooks()
         {EnrollUnitInterfApi::get().constructor, enrollUnitInterfCtorHooked, (void**)&orig.enrollUnitInterfCtor},
         // Modify map before game starts
         {CMidServerLogicApi::get().processZeroTurn, processZeroTurnHooked, (void**)&orig.processZeroTurn},
+        // Support rotating autosaves
+        {CMidServerLogicApi::get().endTurn, midServerLogicEndTurnHooked, (void**)&orig.midServerLogicEndTurn},
+        {CMidServerLogicApi::get().nextScenarioMsgHandler, midServerLogicNextScenarioMsgHandlerHooked, (void**)&orig.midServerLogicNextScenarioMsgHandler},
+        // Do not give skill points of the replaced leader to the transferred one
+        {CMidServerLogicApi::get().transferLeader, transferLeaderHooked, (void**)&orig.transferLeader},
+        // Show stack creation animation and play its sound for the elves
+        {GameImagesApi::get().getStackCreationImage, getStackCreationImageHooked, (void**)&orig.getStackCreationImage},
+        {CCmdGameSavedMsgApi::get().constructor, cmdGameSavedMsgCtorHooked, (void**)&orig.cmdGameSavedMsgCtor},
+        {fn.sendSaveGameMsgToServer, sendSaveGameMsgToServerHooked, (void**)&orig.sendSaveGameMsgToServer},
         {CMidServerLogicApi::get().createImportedLeader, createImportedLeaderHooked, (void**)&orig.createImportedLeader},
         // SHOWATTACKEFFFECT, requestBattleEffect doen't work correctly. Don't use.
         {BattleViewerInterfApi::vftable()->showAttackEffect, showAttackEffectHooked, (void**)&orig.showAttackEffect},
@@ -588,8 +619,9 @@ static Hooks getGameHooks()
         {CBatAttackFrostbiteEffectApi::vftable()->onHit, frostbiteEffectOnHitHooked},
         {CBatAttackPoisonEffectApi::vftable()->onHit, poisonEffectOnHitHooked},
 
-        //Fix random for lon effects
+        // Controlable random for long effects
         {battle.checkLongEffectDuration, checkLongEffectDurationHooked, (void**)&orig.checkLongEffectDuration},
+
         //Cure attack always work
         {CBatAttackCureApi::vftable()->canPerform, cureAttackCanPerformHooked},
         {CBatAttackCureApi::vftable()->onHit, cureAttackOnHitHooked},
@@ -745,6 +777,33 @@ static Hooks getGameHooks()
         hooks.emplace_back(HookInfo{fn.respopupInit, respopupInitHooked});
     }
 
+    // Create all saves in subfolders, fix scenario index of the overwritten saga saves
+    hooks.push_back({CMidServerLogicApi::get().saveGame, midServerLogicSaveGameHooked, (void**)&orig.midServerLogicSaveGame});
+
+    if (userSettings().saveFolders.enabled) {
+        // Allow player to browse subfolders of the save folder when loading a game
+        // clang-format off
+        hooks.push_back({CMenuLoadApi::get().createScensCatalog, menuLoadCreateScensCatalogHooked, (void**)&orig.menuLoadCreateScensCatalog});
+        hooks.push_back({CMenuLoadApi::get().createSagaCatalog, menuLoadCreateSagaCatalogHooked, (void**)&orig.menuLoadCreateSagaCatalog});
+        hooks.push_back({CMenuLoadApi::get().buttonLoadCallback, menuLoadButtonLoadCallbackHooked, (void**)&orig.menuLoadButtonLoadCallback});
+        hooks.push_back({CLoadGameInterfApi::get().constructor, loadGameInterfCtorHooked, (void**)&orig.loadGameInterfCtor});
+        hooks.push_back({CLoadGameInterfApi::get().buttonLoadCallback, loadGameInterfButtonLoadCallbackHooked, (void**)&orig.loadGameInterfButtonLoadCallback});
+        hooks.push_back({GameCatalogApi::get().getDescriptionTexts, getCatalogDescriptionTextsHooked, (void**)&orig.getCatalogDescriptionTexts});
+        hooks.push_back({CMenuLoadApi::get().setupGameCatalog, menuLoadSetupGameCatalogHooked, (void**)&orig.menuLoadSetupGameCatalog});
+        // Allow player to choose a subfolder when saving a game
+        auto& saveInterf = CSaveGameInterfApi::get();
+        hooks.push_back({saveInterf.constructor, saveGameInterfCtorHooked, (void**)&orig.saveGameInterfCtor});
+        hooks.push_back({saveInterf.createCatalog, saveGameInterfCreateCatalogHooked, (void**)&orig.saveGameInterfCreateCatalog});
+        hooks.push_back({saveInterf.listBoxUpdateCallback, saveGameInterfListBoxUpdateCallbackHooked, (void**)&orig.saveGameInterfListBoxUpdateCallback});
+        hooks.push_back({saveInterf.buttonSaveCallback, saveGameInterfButtonSaveCallbackHooked, (void**)&orig.saveGameInterfButtonSaveCallback});
+        hooks.push_back({saveInterf.buttonDeleteCallback, saveGameInterfButtonDeleteCallbackHooked, (void**)&orig.saveGameInterfButtonDeleteCallback});
+        hooks.push_back({saveInterf.isSaveReadOnly, isSaveReadOnlyHooked, (void**)&orig.isSaveReadOnly});
+        hooks.push_back({saveInterf.sendSaveGameMsg, sendSaveGameMsgHooked, (void**)&orig.sendSaveGameMsg});
+        hooks.push_back({CMidgardApi::get().loadSaveFile, loadSaveFileHooked, (void**)&orig.loadSaveFile});
+        hooks.push_back({GameSettingsApi::get().getSaveGameFolder, getSaveGameFolderHooked, (void**)&orig.getSaveGameFolder});
+        // clang-format on
+    }
+
     if (userSettings().carryOverItemsMax != baseUserSettings().carryOverItemsMax) {
         // Change maximum number of items that player can carry between campaign scenarios
         hooks.emplace_back(HookInfo{CDDCarryOverItemsApi::get().constructor,
@@ -796,6 +855,10 @@ static Hooks getGameHooks()
     if (userSettings().movementDisplay.show) {
         // Show movement cost
         hooks.emplace_back(HookInfo{fn.showMovementPath, showMovementPathHooked});
+
+        if (userSettings().movementDisplay.previewWhileWaiting) {
+            addWaitingMovementPathHooks(hooks);
+        }
     }
 
     bool hookSendObjectsChanges = false;
@@ -873,6 +936,8 @@ static Hooks getGameHooks()
                                     midServerLogicSendObjectsChangesHooked,
                                     (void**)&orig.midServerLogicSendObjectsChanges});
     }
+
+    addNetworkIncomeHooks(hooks);
 
     return hooks;
 }
@@ -3313,8 +3378,8 @@ void __fastcall setUnitStatusHooked(const game::BattleMsgData* battleMsgData,
         if (enable) {
             CMidUnit* midUnit = gameFunctions().findUnitById(objectMap, unitId);
             const CMidPlayer* player = getPlayerByUnitId(objectMap, unitId);
-            std::string msg = fmt::format("\"{}\" сбегает",
-                                          colorUnit(unitId, midUnit, "(неизвестный юнит)"));
+            std::string msg = fmt::format("\"{}\" пїЅпїЅпїЅпїЅпїЅпїЅпїЅ",
+                                          colorUnit(unitId, midUnit, "(пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ)"));
             addBattleLogLine(player->id, msg);
         }
         break;
@@ -3694,6 +3759,19 @@ void __fastcall defendOnHitHooked(game::CBatAttackDefend* thisptr,
         newAttackInfo->effect = AttackEffect::Effect18;
         return;
     }
+    IUsSoldier* soldier = gameFunctions().castUnitImplToSoldier(unit->unitImpl);
+    bool hasDoubleAttack = soldier->vftable->getAttackTwice(soldier);
+
+    for (int i = 0; i < 13; i++) {
+        if (battleMsgData->turnsOrder[i].unitId == thisptr->unitId
+            && battleMsgData->turnsOrder[i].attackCount > 0) {
+            battleMsgData->turnsOrder[i].attackCount = hasDoubleAttack ? 2 : 1;
+            break;
+        }
+    }
+
+    UnitInfo* unitInfo = battleApi.getUnitInfoById(battleMsgData, targetUnitId);
+    unitInfo->unitFlags.parts.attackedOnceOfTwice = false;
 
     battleApi.setUnitStatus(battleMsgData, &thisptr->unitId, BattleStatus::Defend, true);
 
@@ -3771,8 +3849,10 @@ void __fastcall waitAttackOnHitHooked(game::CBatAttackWait* thisptr,
     using namespace game;
 
     static const BattleMsgDataApi::Api& battleApi = BattleMsgDataApi::get();
-    
-    int curAttackCount = 1;
+
+    int curAttackCount = battleMsgData->turnsOrder[0].attackCount;
+
+    CMidUnit* unitAttacker = game::gameFunctions().findUnitById(objectMap, &thisptr->unitId);
 
     bindings::AttackHitParamsView params;
     params.attacker = &thisptr->unitId;

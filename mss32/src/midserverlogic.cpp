@@ -42,6 +42,10 @@ static std::array<Api, 3> functions = {{
         (Api::IsCurrentPlayer)0x41e77f,
         (Api::ProcessZeroTurn)0x421b49,
         (Api::CreateImportedLeader)0x42c101,
+        (Api::SaveGame)0x42a525,
+        (Api::EndTurn)0x41e741,
+        (Api::NextScenarioMsgHandler)0x422dc7,
+        (Api::TransferLeader)0x42f6bb,
     },
     // Russobit
     Api{
@@ -60,6 +64,10 @@ static std::array<Api, 3> functions = {{
         (Api::IsCurrentPlayer)0x41e77f,
         (Api::ProcessZeroTurn)0x421b49,
         (Api::CreateImportedLeader)0x42c101,
+        (Api::SaveGame)0x42a525,
+        (Api::EndTurn)0x41e741,
+        (Api::NextScenarioMsgHandler)0x422dc7,
+        (Api::TransferLeader)0x42f6bb,
     },
     // Gog
     Api{
@@ -78,6 +86,10 @@ static std::array<Api, 3> functions = {{
         (Api::IsCurrentPlayer)0x41e267,
         (Api::ProcessZeroTurn)0x421667,
         (Api::CreateImportedLeader)0x42bb1e,
+        (Api::SaveGame)0x429f3f,
+        (Api::EndTurn)0x41e229,
+        (Api::NextScenarioMsgHandler)0x4228e5,
+        (Api::TransferLeader)0x42f036,
     },
 }};
 

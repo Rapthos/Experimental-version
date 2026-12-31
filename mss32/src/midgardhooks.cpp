@@ -33,9 +33,35 @@
 #include "phase.h"
 #include "phasegame.h"
 #include "scenarioinfo.h"
+#include "phasegame.h"
+#include "playerincomehooks.h"
+#include <cstddef>
+#include "waitingmovepathhooks.h"
 #include <spdlog/spdlog.h>
 
 namespace hooks {
+
+static void clearMovementLock(game::CMidgard* midgard)
+{
+    using namespace game;
+
+    if (!midgard || !midgard->data || !midgard->data->client || !midgard->data->client->data
+        || !midgard->data->client->data->scenarioStarted || !midgard->data->client->data->phase) {
+        return;
+    }
+
+    auto* phaseGame = reinterpret_cast<CPhaseGame*>(
+        reinterpret_cast<char*>(midgard->data->client->data->phase) - offsetof(CPhaseGame, phase));
+    if (auto* lock = phaseGame->data ? phaseGame->data->midObjectLock : nullptr) {
+        lock->patched.movingStack = false;
+        lock->pendingNetworkUpdates = 0;
+    }
+}
+
+void clearStaleMovementLock()
+{
+    clearMovementLock(game::CMidgardApi::get().instance());
+}
 
 void __fastcall midgardStartMenuMessageCallbackHooked(game::CMidgard* thisptr,
                                                       int /*%edx*/,
@@ -116,6 +142,8 @@ void __fastcall midgardClearNetworkStateHooked(game::CMidgard* thisptr, int /*%e
 {
     spdlog::debug(__FUNCTION__);
 
+    stopWaitingMovementPathPreview();
+    clearMovementLock(thisptr);
     getOriginalFunctions().midgardClearNetworkState(thisptr);
 
     // Make sure that there are no peer messages remain to process.
@@ -132,7 +160,10 @@ void __fastcall midgardClearNetworkStateAndServiceHooked(game::CMidgard* thisptr
 {
     spdlog::debug(__FUNCTION__);
 
+    stopWaitingMovementPathPreview();
+    clearMovementLock(thisptr);
     getOriginalFunctions().midgardClearNetworkStateAndService(thisptr);
+    resetNetworkIncome();
 
     resetCommandSequenceGlobalCounters();
 }

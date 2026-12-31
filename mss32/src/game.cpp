@@ -177,6 +177,9 @@ static std::array<Functions, 4> functions = {{
         (ComputeRuinAssaultCoefficient)0x5DEF7E,
         (CanRetreat)0x5D3848,
         (GroupHasVulnerableTarget)0x5D036C,
+        (AiChooseBuilding)0x4472b4,
+        (AiChooseBuilding)0x447d1b,
+        (GetAvailableBuildings)0x5facf5,
     },
     // Russobit
     Functions{
@@ -330,6 +333,9 @@ static std::array<Functions, 4> functions = {{
         (ComputeRuinAssaultCoefficient)0x5DEF7E,
         (CanRetreat)0x5D3848,
         (GroupHasVulnerableTarget)0x5D036C,
+        (AiChooseBuilding)0x4472b4,
+        (AiChooseBuilding)0x447d1b,
+        (GetAvailableBuildings)0x5facf5,
     },
     // Gog
     Functions{
@@ -483,6 +489,9 @@ static std::array<Functions, 4> functions = {{
         (ComputeRuinAssaultCoefficient)0x5DDCB3,
         (CanRetreat)0x5D2779,
         (GroupHasVulnerableTarget)0x5CF29D,
+        (AiChooseBuilding)0x446ea3,
+        (AiChooseBuilding)0x44790a,
+        (GetAvailableBuildings)0x5f9988,
     },
     // Scenario Editor
     Functions{
@@ -636,6 +645,9 @@ static std::array<Functions, 4> functions = {{
         (ComputeRuinAssaultCoefficient)nullptr,
         (CanRetreat)nullptr,
         (GroupHasVulnerableTarget)nullptr,
+        (AiChooseBuilding)nullptr,
+        (AiChooseBuilding)nullptr,
+        (GetAvailableBuildings)nullptr,
     },
 }};
 
